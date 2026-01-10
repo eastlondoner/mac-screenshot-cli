@@ -1,0 +1,22 @@
+{
+  "name": "mac-screenshot-cli",
+  "version": "1.0.0",
+  "description": "CLI tool for capturing macOS window screenshots using native APIs",
+  "module": "src/cli.ts",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "screenshot": "src/cli.ts"
+  },
+  "scripts": {
+    "start": "bun src/cli.ts",
+    "list": "bun src/cli.ts list",
+    "capture": "bun src/cli.ts capture"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  }
+}
