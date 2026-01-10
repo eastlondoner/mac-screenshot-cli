@@ -13,7 +13,18 @@
 import { $ } from "bun";
 import { dirname, join } from "path";
 
-const SWIFT_HELPER = join(dirname(import.meta.path), "swift-helper.swift");
+const HELPER_DIR = dirname(import.meta.path);
+const COMPILED_HELPER = join(HELPER_DIR, "screenshot-helper");
+const SWIFT_HELPER = join(HELPER_DIR, "swift-helper.swift");
+
+// Check if compiled helper exists, otherwise use swift interpreter
+async function getHelper(): Promise<string[]> {
+  const file = Bun.file(COMPILED_HELPER);
+  if (await file.exists()) {
+    return [COMPILED_HELPER];
+  }
+  return ["swift", SWIFT_HELPER];
+}
 
 interface WindowInfo {
   windowId: number;
@@ -48,7 +59,8 @@ Examples:
 
 async function listCommand() {
   try {
-    const result = await $`swift ${SWIFT_HELPER} list`.text();
+    const helper = await getHelper();
+    const result = await $`${helper} list`.text();
     const windows: WindowInfo[] = JSON.parse(result);
 
     if (windows.length === 0) {
@@ -115,7 +127,8 @@ async function captureCommand(args: string[]) {
   console.log(`Capturing window ${windowId}...`);
 
   try {
-    const result = await $`swift ${SWIFT_HELPER} capture ${windowId} ${outputPath}`.text();
+    const helper = await getHelper();
+    const result = await $`${helper} capture ${windowId} ${outputPath}`.text();
 
     if (result.trim() === "OK") {
       console.log(`Screenshot saved to: ${outputPath}`);
